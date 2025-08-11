@@ -8,12 +8,14 @@
     $isDisabled = $isDisabled();
     $isReorderable = $isReorderable();
     $statePath = $getStatePath();
+    $id = $getId();
 @endphp
 
 <x-dynamic-component
     :component="$getFieldWrapperView()"
     :field="$field"
     :has-inline-label="$hasInlineLabel"
+    label-tag="div"
 >
     <x-slot
         name="label"
@@ -45,6 +47,11 @@
                     })"
             {{
                 $attributes
+                    ->merge([
+                        'aria-labelledby' => "{$id}-label",
+                        'id' => $id,
+                        'role' => 'group',
+                    ], escape: false)
                     ->merge($getExtraAlpineAttributes(), escape: false)
                     ->class(['divide-y divide-gray-200 dark:divide-white/10'])
             }}
@@ -64,6 +71,7 @@
 
                         <th
                             scope="col"
+                            id="{{ $id }}-key-header"
                             class="px-3 py-2 text-start text-sm font-medium text-gray-700 dark:text-gray-200"
                         >
                             {{ $getKeyLabel() }}
@@ -71,6 +79,7 @@
 
                         <th
                             scope="col"
+                            id="{{ $id }}-value-header"
                             class="px-3 py-2 text-start text-sm font-medium text-gray-700 dark:text-gray-200"
                         >
                             {{ $getValueLabel() }}
@@ -118,6 +127,9 @@
                                     :placeholder="filled($placeholder = $getKeyPlaceholder()) ? $placeholder : null"
                                     type="text"
                                     x-model="row.key"
+                                    x-bind:id="'{{ $id }}-key-' + index"
+                                    x-bind:aria-label="'{{ $getKeyLabel() }} ' + index"
+                                    aria-describedby="{{ $id }}-key-header"
                                     :attributes="
                                         \Filament\Support\prepare_inherited_attributes(
                                             new \Illuminate\View\ComponentAttributeBag([
@@ -135,6 +147,9 @@
                                     :placeholder="filled($placeholder = $getValuePlaceholder()) ? $placeholder : null"
                                     type="text"
                                     x-model="row.value"
+                                    x-bind:id="'{{ $id }}-value-' + index"
+                                    x-bind:aria-label="'{{ $getValueLabel() }} ' + index"
+                                    aria-describedby="{{ $id }}-value-header"
                                     :attributes="
                                         \Filament\Support\prepare_inherited_attributes(
                                             new \Illuminate\View\ComponentAttributeBag([
